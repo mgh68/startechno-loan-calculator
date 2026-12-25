@@ -1,4 +1,4 @@
-import {SCHEMES,ANNUAL_BANK_RATE,MILLION,automaticOffers,manualOffers,parseAmount,formatToman,formatMillion,suggestMessages} from './calculator.js?v=a850c93e';
+import {SCHEMES,ANNUAL_BANK_RATE,MILLION,automaticOffers,manualOffers,parseAmount,formatToman,formatMillion,suggestMessages} from './calculator.js';
 
 const $=id=>document.getElementById(id);
 const form=$('calculator-form'), invoiceField=$('invoice'), creditField=$('custom-credit'), roundField=$('rounding');
@@ -97,27 +97,6 @@ function updateVisible(){
     return `<section class="company-section" aria-label="${title}"><div class="company-heading"><h3>${title}</h3><span class="company-count">${faNum(cards.length)} پیشنهاد</span></div><div class="cards-grid">${cards.map(cardHTML).join('')}</div></section>`;
   }).join('');
 }
-// Display only. The calculator remains the source of all payable totals.
-function cashBreakdown(o) {
-  const deducted=o.chargeMode==='deduct';
-  const fees=o.creditFee+o.invoiceFee;
-  const gap=Math.max(0,o.invoice-o.credit);
-  const covered=deducted?Math.min(fees,Math.max(0,o.credit-o.invoice)):0;
-  const row=(label,n,sign='')=>`<div class="cash-line"><span>${label}</span><bdi dir="rtl"><bdi dir="ltr">${sign}</bdi> ${formatToman(n)}</bdi></div>`;
-  const feeRound=Math.round(fees)-Math.round(o.creditFee)-Math.round(o.invoiceFee);
-  const rounding=Math.round(o.cashNeeded)-(Math.round(fees)+Math.round(gap)-Math.round(covered));
-  return `<section class="cash-breakdown" aria-label="ریز وجه نقد موردنیاز">
-    <div class="cash-heading">${deducted?'کسر هزینه‌ها از اعتبار':'پرداخت نقدی هزینه‌ها'}</div>
-    ${row((o.scheme.company==='digi'?'هزینه اشتراک دیجی‌پی':'کارمزد ارائه اعتبار')+' ('+pRate(o.scheme.fee)+' اعتبار)',o.creditFee)}
-    ${row('اختلاف نقد و اقساط ('+pRate(o.scheme.invoiceFee)+' کل فاکتور)',o.invoiceFee,'+')}
-    ${feeRound?row('گرد کردن هزینه‌ها به تومان',Math.abs(feeRound),feeRound>0?'+':'−'):''}
-    <div class="cash-subtotal">${row(deducted?'جمع کسرشده از اعتبار':'جمع هزینه‌های نقدی',fees,'=')}</div>
-    ${row('کسری فاکتور پیش از هزینه‌ها',gap,'+')}
-    ${covered>0?row('پوشش هزینه‌ها از محل اعتبار مازاد',covered,'−'):''}
-    ${rounding?row('گرد کردن به تومان',Math.abs(rounding),rounding>0?'+':'−'):''}
-    <p>${deducted?(o.cashNeeded>0?'مبلغ نقدی، فاصلهٔ قیمت فاکتور تا اعتبار مؤثر است. هزینه‌های کسرشده را دوباره نپردازید.':'اعتبار مؤثر کل فاکتور را پوشش می‌دهد.'):'هزینه‌ها نقدی پرداخت می‌شوند و از اصل اعتبار کم نمی‌شوند.'}</p>
-  </section>`;
-}
 function cardHTML(o){
   const name=o.scheme.name;
   const titleKind={equal:'اعتبار معادل فاکتور',lower:'اعتبار پایین‌تر',near:'اعتبار نزدیک به پوشش',cover:'پوشش هزینه‌ها',manual:'اعتبار انتخابی شما'}[o.kind];
@@ -127,24 +106,25 @@ function cardHTML(o){
   const docs=o.documents.map(doc=>`<li>${escapeHTML(doc)}</li>`).join('');
   let caution='';
   if(hasSurplus) caution=o.isOverLimit?'مازاد اعتبار مؤثر بیش از ۵٪ فاکتور است؛ این نتیجه فقط در حالت اعتبار دستی نمایش داده می‌شود.':'مازاد اعتبار مؤثر نتیجه ریاضی است؛ استفاده عملی از آن باید با شرکت تأمین‌کننده تأیید شود.';
-  const extraCash=upfront?'هزینه اشتراک یا کارمزد اعتبار پیش از خرید نقدی پرداخت می‌شود.':'هر دو هزینه در اعتبار مؤثر لحاظ شده‌اند.';
+  const extraCash=upfront?'این کارمزد باید جداگانه و نقدی پیش از خرید پرداخت شود.':'کارمزد از مبلغ اعتبار کسر شده است.';
   return `<article class="result-card ${o.kind==='cover'?'cover':''}">
     <div class="result-top"><div class="result-top-right"><div class="plan-title">${escapeHTML(name)}</div><div class="plan-subtitle">${escapeHTML(o.scheme.bank)} · ${faNum(o.scheme.months)} ماه · ${paymentMethod}</div></div><span class="kind-tag">${titleKind}</span></div>
     <div class="amount-block"><div><div class="amount-label">اعتبار بانکی</div><div class="amount-value">${formatToman(o.credit)}</div></div><div class="mini-meta"><div class="amount-label">سود سالانه</div><strong>${pRate(ANNUAL_BANK_RATE)}</strong></div></div>
     <div class="row-values">
+      <div class="data-row"><span>${o.scheme.company==='digi'?'هزینه تهیه اشتراک دیجی‌پی':'کارمزد ارائه اعتبار'} (${pRate(o.scheme.fee)})</span><strong class="negative">${formatToman(o.creditFee)}</strong></div>
+      <div class="data-row"><span>اختلاف نقد و اقساط (${pRate(o.scheme.invoiceFee)} کل فاکتور)</span><strong class="negative">${formatToman(o.invoiceFee)}</strong></div>
       <div class="data-row"><span>${upfront?'اعتبار بانکی قابل استفاده':'اعتبار مؤثر پس از کسر هزینه‌ها'}</span><strong>${formatToman(o.effective)}</strong></div>
       ${hasSurplus?`<div class="data-row"><span>مازاد محاسباتی اعتبار</span><strong>${formatToman(o.surplus)}</strong></div>`:''}
     </div>
-    ${cashBreakdown(o)}
-    <div class="card-highlight"><div><label>جمع وجه نقد موردنیاز</label><strong class="${o.cashNeeded<1?'zero-cash':'cash'}">${formatToman(o.cashNeeded)}</strong></div><div><label>هر قسط ماهانه</label><strong class="monthly">${formatToman(o.repayment.monthly)}</strong></div></div>
+    <div class="card-highlight"><div><label>وجه نقد موردنیاز${upfront?' (شامل کارمزد نقدی)':''}</label><strong class="${o.cashNeeded<1?'zero-cash':'cash'}">${formatToman(o.cashNeeded)}</strong></div><div><label>هر قسط ماهانه</label><strong class="monthly">${formatToman(o.repayment.monthly)}</strong></div></div>
     ${caution?`<p class="card-warning">${escapeHTML(caution)}</p>`:''}
     <details class="detail-box"><summary>جزئیات کامل هزینه‌ها، اقساط و مدارک</summary><div class="details-inner">
       <div class="data-row"><span>اصل تسهیلات</span><strong>${formatToman(o.credit)}</strong></div>
       <div class="data-row"><span>مجموع سود بانکی (تقریبی)</span><strong>${formatToman(o.repayment.interest)}</strong></div>
       <div class="data-row"><span>مجموع بازپرداخت بانکی (${faNum(o.scheme.months)} قسط)</span><strong>${formatToman(o.repayment.total)}</strong></div>
       <div class="data-row"><span>مجموع اقساط بانکی + وجه نقد موردنیاز</span><strong>${formatToman(o.totalOutlay)}</strong></div>
-      <div class="data-row"><span>جمع هزینه‌های پرداختی به‌صورت نقدی</span><strong>${formatToman(upfront?o.creditFee+o.invoiceFee:0)}</strong></div>
-      <div class="data-row"><span>جمع هزینه‌های کسرشده از اعتبار</span><strong>${formatToman(upfront?0:o.creditFee+o.invoiceFee)}</strong></div>
+      <div class="data-row"><span>کارمزد ارائه اعتبارِ نقدی</span><strong>${formatToman(o.upfrontCreditFee)}</strong></div>
+      <div class="data-row"><span>کارمزد ارائه اعتبارِ کسرشده</span><strong>${formatToman(o.deductedFee)}</strong></div>
       <p><b>شرایط و مدارک:</b></p><ul class="docs-list">${docs}</ul>
       <p class="detail-note">${extraCash} مبلغ قسط تقریبی با روش اقساط مساوی و سود سالانه ۲۳٪ محاسبه شده و ممکن است با جدول قطعی بانک متفاوت باشد.</p>
     </div></details>
