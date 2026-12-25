@@ -10,8 +10,8 @@ export const MAX_AUTO_SURPLUS_RATIO = 0.05;
 export const MILLION = 1_000_000;
 
 export const SCHEMES = Object.freeze([
-  {id:'gsm-blu', company:'gsm', companyName:'GSMPAY', bank:'بلوبانک', name:'بلو — ۱۲ ماهه', months:12, min:0, max:100*MILLION, fee:.145, invoiceFee:.03, charge:'upfront', type:'flex'},
-  {id:'gsm-hi', company:'gsm', companyName:'GSMPAY', bank:'های‌بانک', name:'های‌بانک — ۲۴ ماهه', months:24, min:0, max:200*MILLION, fee:.145, invoiceFee:.03, charge:'upfront', type:'flex'},
+  {id:'gsm-blu', company:'gsm', companyName:'GSMPAY', bank:'بلوبانک', name:'بلو — ۱۲ ماهه', months:12, min:0, max:100*MILLION, fee:.145, invoiceFee:.05, charge:'upfront', type:'flex'},
+  {id:'gsm-hi', company:'gsm', companyName:'GSMPAY', bank:'های‌بانک', name:'های‌بانک — ۲۴ ماهه', months:24, min:0, max:200*MILLION, fee:.145, invoiceFee:.05, charge:'upfront', type:'flex'},
   {id:'digi-70', company:'digi', companyName:'دیجی‌پی', bank:'صادرات یا ملت', name:'اعتبار ثابت ۷۰ میلیونی', months:12, min:70*MILLION, max:70*MILLION, fixed:70*MILLION, fee:.145, invoiceFee:.09, charge:'choice', type:'fixed'},
   {id:'digi-100', company:'digi', companyName:'دیجی‌پی', bank:'صادرات یا ملت', name:'اعتبار ثابت ۱۰۰ میلیونی', months:12, min:100*MILLION, max:100*MILLION, fixed:100*MILLION, fee:.145, invoiceFee:.09, charge:'choice', type:'fixed'},
   {id:'digi-150', company:'digi', companyName:'دیجی‌پی', bank:'ملت', name:'اعتبار ثابت ۱۵۰ میلیونی', months:12, min:150*MILLION, max:150*MILLION, fixed:150*MILLION, fee:.145, invoiceFee:.09, charge:'choice', type:'fixed'},
